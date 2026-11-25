@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# 数据文件：允许上传（Steam 数据集约 20-30 MB，低于 GitHub 100 MB 上限）
+# 若单文件超过 100 MB，请改用网盘共享
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/
+
+# 输出缓存
+*.log
