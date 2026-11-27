@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C0MM7400 · M4 监督学习建模 —— Q3 成功密码：什么特征决定好评</title>
+<style>
+  :root {
+    --ink: #1a202c; --muted: #4a5568; --line: #e2e8f0; --bg: #f7fafc;
+    --card: #ffffff; --brand: #1a365d; --brand-2: #2b6cb0; --accent: #c05621;
+    --ok: #276749; --ok-bg: #f0fff4; --warn: #92400e; --warn-bg: #fffbeb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: var(--bg); line-height: 1.7;
+    font-size: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .page { max-width: 960px; margin: 0 auto; padding: 32px 40px 64px; }
+  .header {
+    background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+    color: #fff; border-radius: 12px; padding: 26px 32px; margin-bottom: 24px;
+  }
+  .header .course { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; opacity: .8; }
+  .header h1 { margin: 8px 0 6px; font-size: 24px; line-height: 1.3; }
+  .header .subtitle { margin: 0; font-size: 15px; opacity: .92; }
+  .header .meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px;
+    background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+  }
+  section { margin-bottom: 28px; }
+  h2 {
+    font-size: 18px; color: var(--brand); margin: 0 0 12px;
+    padding-left: 12px; border-left: 4px solid var(--brand-2); line-height: 1.3;
+  }
+  h3 { font-size: 15px; margin: 18px 0 8px; color: var(--ink); }
+  p { margin: 8px 0; color: var(--muted); }
+  p.lead { font-size: 14.5px; color: var(--ink); }
+  strong { color: var(--ink); }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 12px;
+  }
+  table {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 13px;
+  }
+  thead th { background: var(--brand); color: #fff; text-align: left; padding: 9px 11px; font-weight: 600; white-space: nowrap; }
+  tbody td { padding: 9px 11px; border-top: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  .role { font-weight: 700; color: var(--brand); white-space: nowrap; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--ok); font-weight: 700; }
+  .neg { color: #c53030; font-weight: 700; }
+  .callout {
+    background: var(--ok-bg); border: 1px solid #c6f6d5; border-radius: 8px;
+    padding: 14px 16px; color: var(--ok); font-size: 13.5px;
+  }
+  .note {
+    background: var(--warn-bg); border: 1px solid #fef3c7; border-radius: 8px;
+    padding: 12px 16px; color: var(--warn); font-size: 13px; margin-top: 10px;
+  }
+  figure { margin: 18px 0 8px; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  figcaption { font-size: 12.5px; color: #718096; text-align: center; margin-top: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .kpi { display: flex; gap: 12px; flex-wrap: wrap; }
+  .kpi .box {
+    flex: 1 1 150px; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; text-align: center;
+  }
+  .kpi .v { font-size: 22px; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
+  .kpi .k { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .quote {
+    border-left: 3px solid var(--brand-2); background: #fff; border-radius: 0 8px 8px 0;
+    padding: 12px 16px; margin: 10px 0; color: var(--ink); background: #fff;
+    box-shadow: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
+  ol.flow { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+  ol.flow li { margin: 4px 0; }
+  .toc { font-size: 13px; }
+  .toc a { color: var(--brand-2); text-decoration: none; }
+  @media print {
+    body { background: #fff; }
+    .page { max-width: none; padding: 0; }
+    .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="course">C0MM7400 · Data Analysis and Visualization Studio · 2026/2027 Sem1</div>
+    <h1>M4 · 监督学习建模 —— Q3 成功密码</h1>
+    <p class="subtitle">「能否用机器学习预测好评？」—— 基于 M1 清洗成果，随机森林与逻辑回归预测「神作线（好评率 &gt; 90%）」</p>
+    <div class="meta">
+      <span class="chip">输入：M1 精选 2021–2025 活跃游戏 6,548 款</span>
+      <span class="chip">33 个防泄漏结构特征</span>
+      <span class="chip">逻辑回归 + 随机森林 + SVM + KNN（5 折交叉验证）</span>
+      <span class="chip">报告章节：Findings ③ + Methods（监督学习）</span>
+    </div>
+  </div>
+
+  <nav class="card toc">
+    <strong>目录：</strong>
+    ① <a href="#s1">任务定义与防泄漏设计</a> ·
+    ② <a href="#s2">模型设定与性能</a> ·
+    ③ <a href="#s3">发现③：神作的结构密码（特征重要性）</a> ·
+    ④ <a href="#s4">预测可靠性与混淆矩阵</a> ·
+    ⑤ <a href="#s5">优势比交叉验证</a> ·
+    ⑥ <a href="#s6">稳健性检验</a> ·
+    ⑦ <a href="#s7">报告成稿（可直接并入 3–4 页报告）</a> ·
+    ⑧ <a href="#s8">PPT P8 与 2 分钟讲稿</a> ·
+    ⑨ <a href="#s9">交付物清单</a>
+  </nav>
+
+  <!-- ============ 1. 任务定义 ============ -->
+  <section id="s1">
+    <h2>一、任务定义与防泄漏设计（对应报告 Data &amp; Methods）</h2>
+    <div class="card">
+      <p class="lead"><strong>研究问题 Q3：</strong>在游戏发售前，仅凭<strong>定价、品类、平台、功能模式、发行时机</strong>这些结构性特征，能否预判它跨过「神作线」（好评率 &gt; 90%）？哪些特征是「神作密码」，哪些是「口碑毒药」？</p>
+      <ol class="flow">
+        <li><strong>预测目标</strong>：<code>好评率 &gt; 90%</code>（M1 阈值定义中的主目标，正类 2,225 款 / 34.0%）；以 Steam 官方「特别好评线」≥ 80% 作稳健性对照。</li>
+        <li><strong>特征体系</strong>：33 个<strong>发售前可知</strong>的结构特征，分五组（下表）。</li>
+        <li><strong>防泄漏设计</strong>：剔除一切与口碑同源的变量——好评数/好评率派生列、Metacritic 媒体分、评论推荐数、以及含好评率成分的成功/爆款/生存模式界限列；拥有量、游玩时长、Peak CCU 等<strong>事后热度指标全部排除</strong>（它们是发售后的结果而非可预判的起因，留给 M2/M3/M5 使用）。这保证模型回答的是「<strong>发售前能否预判</strong>」，而非用结果预测结果。</li>
+        <li><strong>数据划分</strong>：80 / 20 分层划分——训练 5,238 款、测试 1,310 款，测试集正类占比与总体一致（34.0%）。</li>
+      </ol>
+    </div>
+
+    <table>
+      <thead><tr><th style="width:22%">特征组</th><th style="width:16%">数量</th><th>变量</th></tr></thead>
+      <tbody>
+        <tr><td class="role">定价与商业化</td><td>4</td><td>定价（USD）、免费模式、DLC 数量、年龄限制</td></tr>
+        <tr><td class="role">品类结构</td><td>13</td><td>十大品类 One-Hot（独立/动作/休闲/冒险/策略/模拟/RPG/抢先体验/免费游玩/体育）+ 品类数 + 标签数</td></tr>
+        <tr><td class="role">平台与语言</td><td>6</td><td>Windows / Mac / Linux 支持、跨平台数、支持英语、支持中文</td></tr>
+        <tr><td class="role">功能模式</td><td>8</td><td>单人 / 多人 / 合作 / Steam 成就 / 集换卡牌 / 应用内购 / 手柄支持 + 成就数量</td></tr>
+        <tr><td class="role">发行时机</td><td>2</td><td>发行年份、发行月份</td></tr>
+      </tbody>
+    </table>
+
+    <h3>与课件知识点的对照（Lecture 4&5 / 7 / 9 / 10 / 11）</h3>
+    <table>
+      <thead><tr><th style="width:26%">课件知识点</th><th>M4 落地方式</th></tr></thead>
+      <tbody>
+        <tr><td class="role">L9 · 训练/测试划分与 K 折交叉验证</td><td>80 : 20 分层划分；逻辑回归 / 随机森林 / SVM 均以 5 折分层交叉验证选参</td></tr>
+        <tr><td class="role">L9 · 混淆矩阵（行=预测，列=实际）</td><td>图 2 按课件约定方向绘制，并标注 TP / FP / FN / TN；括号内为按实际类（列）归一占比，对角线为各类正确识别率——神作召回率 58.2%、非神作特异度 74.0%</td></tr>
+        <tr><td class="role">L9 · Acc / Precision / Recall / F1</td><td>五指标对比表齐全；ROC-AUC 为课件之外的补充指标（衡量排序能力，不依赖阈值）</td></tr>
+        <tr><td class="role">L9 · 类不平衡下准确率会骗人</td><td>设置「全预测非神作」懒惰基准（66.0%），与课件邮件反例同构；讨论精确率/召回率代价权衡</td></tr>
+        <tr><td class="role">L10 · 线性模型 → 逻辑回归</td><td>逻辑回归（L2 正则、标准化管道）作为可解释基线，输出优势比</td></tr>
+        <tr><td class="role">L10 · 决策树与 Gini 不纯度</td><td>随机森林 = 决策树集成，每棵树按 Gini 不纯度选分裂点；MDI 特征重要性正基于不纯度减少</td></tr>
+        <tr><td class="role">L9 · KNN 与最优 K 的选择</td><td>KNN 加入四模型对比；最优 K = 101 由 5 折交叉验证选出（课件原话「Cross validation is good for choosing best K」）；其偏弱表现印证课件的 KNN 缺点清单（高维变弱、大 K 被多数类压制）</td></tr>
+        <tr><td class="role">L9/L10 · 过拟合与验证的作用</td><td>图 5 以单棵决策树「训练 vs 测试」准确率曲线直接可视化过拟合间隙——L10「树一直长下去，分类反而变差」的实证；调参均用交叉验证完成，起到验证集防过拟合的作用</td></tr>
+        <tr><td class="role">L11 · SVM、软间隔与核函数</td><td>SVM·RBF 核加入对比，C 与 γ 均以交叉验证选定（C = 1，γ = 0.01）</td></tr>
+        <tr><td class="role">L7 · Tufte 数据墨水比</td><td>四图去顶/右边框、网格弱化、条形直接标注数值、无 3D/底色等 chart junk</td></tr>
+        <tr><td class="role">L4&5 · 图表类型选择</td><td>横向条形图做类别比较（特征重要性/优势比）、折线图做 ROC 趋势、混淆矩阵为数表热图——均为课件推荐的比较/关系类型，未用饼图</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="s2">
+    <h2>二、模型设定与测试集性能（Findings ③ · 结果）</h2>
+    <div class="card">
+      <p>四个模型覆盖课件讲授的<strong>全部监督算法</strong>，互为印证：逻辑回归（L10 线性模型延伸）给出可解释的优势比（Odds Ratio），随机森林（L10 决策树的集成）捕捉非线性组合并给出特征重要性，SVM·RBF 核（L11 重点讲授的分类器）作为第三票，KNN（L9 重点讲授的最近邻法，最优 K = 101 以交叉验证选出，呼应课件「Cross validation is good for choosing best K」）作为第四票；均以 5 折分层交叉验证选参（逻辑回归 C = 0.05；随机森林 400 棵树、叶节点最小样本 8；SVM C = 1、γ = 0.01，呼应课件「以交叉验证确定 C 与 γ」），并采用类别权重均衡应对 34 : 66 的类不平衡。</p>
+    </div>
+
+    <table>
+      <thead><tr><th>模型</th><th class="num">准确率</th><th class="num">精确率</th><th class="num">召回率</th><th class="num">F1</th><th class="num">ROC-AUC</th></tr></thead>
+      <tbody>
+        <tr><td>逻辑回归 Logistic Regression</td><td class="num">63.9%</td><td class="num">47.6%</td><td class="num">63.4%</td><td class="num">0.544</td><td class="num">0.704</td></tr>
+        <tr><td>随机森林 Random Forest</td><td class="num">68.6%</td><td class="num">53.5%</td><td class="num">58.2%</td><td class="num">0.558</td><td class="num"><strong>0.717</strong></td></tr>
+        <tr><td>支持向量机 SVM（RBF 核）</td><td class="num">65.3%</td><td class="num">49.2%</td><td class="num">62.0%</td><td class="num">0.549</td><td class="num">0.704</td></tr>
+        <tr><td>K 近邻 KNN（K = 101，交叉验证选出）</td><td class="num">69.0%</td><td class="num">60.4%</td><td class="num">25.4%</td><td class="num">0.358</td><td class="num">0.689</td></tr>
+        <tr><td>基准（全部预测为非神作）</td><td class="num">66.0%</td><td class="num">—</td><td class="num">0%</td><td class="num">—</td><td class="num">0.500</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px; color:#718096; margin-top:6px;">注：准确率 / 精确率 / 召回率 / F1 为课件 L9 要求的核心评估指标；ROC-AUC 为补充指标（衡量模型对样本的排序能力、不依赖判定阈值）。<strong>读法提醒（L9「Why Accuracy Alone Is Not Enough」）</strong>：准确率仅 +2.6pp 是 34 : 66 类不平衡下的预期现象——圈出少数类必然付出误报代价；本模型的价值应读「AUC 0.717 vs 随机 0.500」与「召回率 58.2% vs 全负类基准 0%」两栏。</p>
+
+    <div class="kpi" style="margin-top:12px;">
+      <div class="box"><div class="v">0.717<span style="font-size:13px;"> vs 0.500</span></div><div class="k">AUC vs 随机猜测（+21.7pp）</div></div>
+      <div class="box"><div class="v">0 → 58.2%</div><div class="k">神作召回率（懒惰基准为 0%）</div></div>
+      <div class="box"><div class="v">74.0%</div><div class="k">非神作特异度</div></div>
+      <div class="box"><div class="v">+2.6pp</div><div class="k">准确率 68.6% vs 66.0%（类不平衡下的诚实读数）</div></div>
+    </div>
+
+    <figure>
+      <img src="figures/m4_fig3_roc_curves.png" alt="ROC 曲线对比">
+      <figcaption>图 3 · ROC 曲线（四模型，覆盖课件讲授的全部监督算法）：随机森林 0.717 &gt; SVM 0.704 = 逻辑回归 0.704 &gt; KNN 0.689，均显著高于随机猜测线（0.500）。SVM 与逻辑回归几乎重合——核技巧无增益，说明问题以线性结构为主；KNN 略弱——交叉验证把 K 推到 101，恰恰印证课件 L9 所述「K 过大易被多数类票数压制」与「高维下 KNN 变弱（curse of dimensionality）」。</figcaption>
+    </figure>
+
+    <div class="callout">
+      结论 1：仅凭发售前结构特征，模型 AUC ≈ 0.72，<strong>显著高于随机猜测、但远非“注定爆款”的决定论</strong>。神作有一半写在结构里（品类、模式、平台适配），另一半（玩法打磨、叙事质量、宣发运气）不在数据表里——这本身就是注意力经济下的诚实结论。
+    </div>
+
+    <h3>过拟合的证据：训练好 ≠ 测试好（L9 / L10 核心概念的可视化）</h3>
+    <figure>
+      <img src="figures/m4_fig5_overfitting_curve.png" alt="决策树深度过拟合曲线">
+      <figcaption>图 5 · 单棵决策树的深度（模型复杂度）vs 训练 / 测试准确率：测试集在深度 4 达到最优（67.5%），随后不再改善；训练准确率则一路升至接近 100%——两线张开的间隙即<strong>过拟合间隙</strong>，正是 L10「树一直长下去，分类反而变差」那张幻灯片的实证。</figcaption>
+    </figure>
+    <div class="card">
+      <p class="lead">这张图同时回答两个课件问题：<strong>① 为什么要划分训练 / 测试集？</strong>（L9：在同一批数据上训练又测试是方法论错误）——不划测试集就会误把 99% 的训练准确率当成绩；<strong>② 随机森林为什么比单棵树稳？</strong>——单棵深树的过拟合间隙达 30+ 个百分点，随机森林用「限深 + 叶节点最小样本 + 400 棵树投票」把间隙压住，这也是前文调参选择 min_samples_leaf = 8 的原因。</p>
+    </div>
+  </section>
+
+  <!-- ============ 3. 特征重要性 ============ -->
+  <section id="s3">
+    <h2>三、发现③：神作的结构密码（特征重要性）</h2>
+    <figure>
+      <img src="figures/m4_fig1_feature_importance.png" alt="特征重要性双面板">
+      <figcaption>图 1 · 两种特征重要性度量（Top 12）：左为随机森林不纯度重要性（MDI），右为置换重要性（移除该特征后 AUC 的平均下降量，更稳健）。</figcaption>
+    </figure>
+
+    <div class="card">
+      <p class="lead"><strong>为什么要看两版排名？</strong>MDI 天然偏向可反复切分的连续变量（定价、成就数），把它单独当结论会夸大定价的作用；置换重要性直接回答「拿掉这个特征，模型区分神作的能力掉多少」，更可信。两版并置，读者能自行核对。</p>
+      <p><strong>置换重要性前五</strong>：策略品类（AUC ↓0.035）、支持中文（↓0.030）、跨平台数（↓0.016）、RPG（↓0.012）、功能类别数（↓0.011）——即模型真正依赖的判别器集中在<strong>品类结构与平台适配</strong>，而非定价。</p>
+    </div>
+
+    <div class="callout">
+      结论 2（神作画像）：神作更常见于<strong>小而美的单机体验</strong>——单人模式、独立/休闲品类、Mac 多平台适配；而<strong>多人在线、重商业化（内购、多 DLC）、全球大发行（支持中文）</strong>的游戏更难维持 90% 以上的极端好评。定价本身与好评率几乎无关（Spearman ρ = 0.03，四档价格的神作率 32.2% → 37.0% → 33.4%，非单调）。
+    </div>
+
+    <div class="note">
+      解读提示：支持中文系数为负，并非「本地化有害」，而是<strong>选择效应</strong>——支持中文的多为全球发行的大体量商业作品，受众更广、口味更挑剔、评价更趋均值；而英文独占的小众精品往往由核心粉丝投票，更容易守住极端好评。相关 ≠ 因果，报告中以观察性表述呈现。
+    </div>
+  </section>
+
+  <!-- ============ 4. 混淆矩阵 ============ -->
+  <section id="s4">
+    <h2>四、预测可靠性与混淆矩阵</h2>
+    <div class="grid2">
+      <figure>
+        <img src="figures/m4_fig2_confusion_matrix.png" alt="随机森林混淆矩阵">
+        <figcaption>图 2 · 随机森林混淆矩阵（测试集 1,310 款，行 = 预测、列 = 实际，与课件 L9 约定一致；角标 TP/FP/FN/TN，括号内为按该列即实际类归一的占比，对角线为各类正确识别率——神作召回率 58.2%、非神作特异度 74.0%）</figcaption>
+      </figure>
+      <div class="card">
+        <table>
+          <thead><tr><th>混淆矩阵读数</th><th>数值</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td class="role">TN · 正确识别非神作（特异度）</td><td>640 款（74.0%）</td><td>大部分平庸作品能被排除</td></tr>
+            <tr><td class="role">TP · 正确识别神作（召回率）</td><td>259 款（58.2%）</td><td>过半神作可提前半年圈出</td></tr>
+            <tr><td class="role">FN · 漏报神作</td><td>186 款（41.8%）</td><td>「扫地僧」型黑马难以结构预判</td></tr>
+            <tr><td class="role">FP · 误报神作</td><td>225 款（26.0%）</td><td>结构好但最终翻车的风险敞口</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:10px;">从业务视角：对发行商/平台方，<strong>漏报（错过好游戏）与误报（押错宝）代价不对称</strong>——若做选品筛子，宁可把阈值下移多圈一些候选，再靠试玩/评测人工复核。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. 优势比 ============ -->
+  <section id="s5">
+    <h2>五、优势比交叉验证：逻辑回归说了同一件事</h2>
+    <figure>
+      <img src="figures/m4_fig4_odds_ratios.png" alt="逻辑回归优势比">
+      <figcaption>图 4 · 逻辑回归优势比（Odds Ratio，相对 ×1.00 基线）：绿色=提升神作几率，红色=降低。虚线为无影响线。</figcaption>
+    </figure>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>神作几率上升的结构</h3>
+        <table>
+          <thead><tr><th>特征</th><th class="num">优势比</th><th class="num">描述统计差</th></tr></thead>
+          <tbody>
+            <tr><td>休闲品类</td><td class="num pos">×1.28</td><td class="num pos">+9.3pp</td></tr>
+            <tr><td>功能类别数</td><td class="num pos">×1.22</td><td class="num pos">—</td></tr>
+            <tr><td>独立游戏</td><td class="num pos">×1.21</td><td class="num pos">+9.2pp</td></tr>
+            <tr><td>Mac 平台</td><td class="num pos">×1.16</td><td class="num pos">+18.0pp</td></tr>
+            <tr><td>跨平台数</td><td class="num pos">×1.12</td><td class="num pos">—</td></tr>
+            <tr><td>冒险品类</td><td class="num pos">×1.11</td><td class="num pos">+4.4pp</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>神作几率下降的结构</h3>
+        <table>
+          <thead><tr><th>特征</th><th class="num">优势比</th><th class="num">描述统计差</th></tr></thead>
+          <tbody>
+            <tr><td>多人模式</td><td class="num neg">×0.67</td><td class="num neg">−15.3pp</td></tr>
+            <tr><td>支持中文</td><td class="num neg">×0.72</td><td class="num neg">−14.8pp</td></tr>
+            <tr><td>DLC 数量</td><td class="num neg">×0.74</td><td class="num neg">—</td></tr>
+            <tr><td>策略品类</td><td class="num neg">×0.76</td><td class="num neg">−14.6pp</td></tr>
+            <tr><td>品类数</td><td class="num neg">×0.79</td><td class="num neg">—</td></tr>
+            <tr><td>应用内购</td><td class="num neg">×0.85</td><td class="num neg">−25.0pp</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout">
+      三条独立证据链（随机森林重要性、逻辑回归优势比、单变量描述统计差）指向同一画像：<strong>神作 ≈ 专注的单机 + 克制的商业化 + 用心的多平台适配</strong>；<strong>内购（−25.0pp）是最大的单项口碑毒药</strong>。模型结论可靠，不是单一算法的偶然。
+    </div>
+  </section>
+
+  <!-- ============ 6. 稳健性 ============ -->
+  <section id="s6">
+    <h2>六、稳健性检验：换一条好评线，结论还在吗？</h2>
+    <table>
+      <thead><tr><th>预测目标</th><th>正类占比</th><th class="num">逻辑回归 AUC</th><th class="num">随机森林 AUC</th><th class="num">SVM AUC</th><th class="num">KNN AUC</th></tr></thead>
+      <tbody>
+        <tr><td>神作线（好评率 &gt; 90%，主目标）</td><td>34.0%</td><td class="num">0.704</td><td class="num">0.717</td><td class="num">0.704</td><td class="num">0.689</td></tr>
+        <tr><td>特别好评线（≥ 80%，Steam 官方口径）</td><td>65.3%</td><td class="num">0.703</td><td class="num">0.723</td><td class="num">0.709</td><td class="num">0.688</td></tr>
+      </tbody>
+    </table>
+    <p>把阈值从 90% 移到 80%，AUC 几乎不变（0.70–0.72 区间）——模型学到的是<strong>口碑的连续梯度</strong>而非某个阈值的巧合，结论对阈值选择稳健。</p>
+  </section>
+
+  <!-- ============ 7. 报告成稿 ============ -->
+  <section id="s7">
+    <h2>七、报告成稿（可直接并入 3–4 页 PDF 报告，无代码）</h2>
+
+    <h3>Methods · 监督学习段落（并入报告 P2「Data &amp; Methods」，约 0.2 页）</h3>
+    <div class="quote">
+      为回答第三个研究问题（能否预测「好评」），我们在 M1 精选的 6,548 款 2021–2025 年活跃游戏上训练了四个监督分类模型：带 L2 正则的逻辑回归（可解释基线）、随机森林（决策树集成）、支持向量机（RBF 核）与 K 近邻（K 由交叉验证选出），均以 5 折分层交叉验证调参。预测目标为「好评率 &gt; 90%」的神作线（正类占 34.0%），并以 Steam 官方「特别好评线」（≥ 80%）作稳健性对照。为防止标签泄漏，特征仅保留 33 个发售前可知的结构变量（定价与商业化、品类、平台与语言、功能模式、发行时机），剔除一切与口碑同源的派生列（好评数、Metacritic 分、评论数、含好评率成分的成功界限列）以及拥有量、游玩时长等事后热度指标。数据按 80 : 20 分层划分为训练集（5,238）与测试集（1,310），采用类别权重均衡应对类不平衡，并以准确率、精确率、召回率、F1 与 ROC-AUC 全面评估。
+    </div>
+
+    <h3>Findings ③ 段落（并入报告 P3「Findings &amp; Results」，约 0.4 页 + 2 图）</h3>
+    <div class="quote">
+      <strong>神作有一半写在结构里。</strong>随机森林在测试集上取得 AUC = 0.717——比随机猜测（0.500）高出 21.7 个百分点；逻辑回归与 SVM 均为 0.704，KNN 0.689，四模型一致指向同一结论。全负类懒惰基准的召回率为 0%，模型将神作识别率提升至 58.2%（图 2）；整体准确率仅 +2.6pp（68.6% vs 66.0%），这并非弱信号，而是圈出 34% 少数类必然付出的误报代价——类不平衡下应以排序能力与召回率解读模型（L9「Why Accuracy Alone Is Not Enough」）。特征层面（图 1），置换重要性显示模型真正依赖的判别器是品类与平台结构：策略品类（AUC ↓0.035）、中文支持（↓0.030）与跨平台数（↓0.016）。逻辑回归的优势比与描述统计进一步给出方向：单人模式（+17.5pp）、Mac 适配（+18.0pp）、独立与休闲品类（约 +9pp）显著提升神作几率；而应用内购（−25.0pp）、多人模式（−15.3pp）、全球大发行（中文支持 −14.8pp）与策略品类（−14.6pp）则是口碑的负向结构。定价本身与好评率几乎无关（ρ = 0.03）。综合来看，「小而美、专注单机、商业化克制、多平台用心适配」是神作的结构密码；另一半变异来自玩法打磨与运气，不在发售前的数据表里——对发行商而言，模型适合做低成本初筛，而非替代人工判断。当阈值移至 80% 特别好评线时 AUC 稳定在 0.70–0.72，结论对阈值选择稳健。
+    </div>
+
+    <h3>英文版成稿（最终 PDF 报告为英文提交，可直接粘贴）</h3>
+    <div class="quote" style="font-size:13px;">
+      <p style="margin-top:0;"><strong>Methods — Supervised Learning (for Data &amp; Methods, ≈ 0.2 page):</strong></p>
+      <p style="color:#4a5568;">To answer the third research question — whether a game's reception can be predicted before release — we trained four supervised classifiers on the 6,548 active 2021–2025 games curated in M1: an L2-regularised logistic regression (interpretable baseline), a random forest (an ensemble of decision trees), a support vector machine with an RBF kernel, and k-nearest neighbours, each tuned by 5-fold stratified cross-validation. The prediction target was the "masterpiece line" (positive rating &gt; 90%; 34.0% positive), with Steam's official "Very Positive" threshold (≥ 80%) as a robustness check. To prevent label leakage, features were restricted to 33 pre-release structural variables (pricing and monetisation, genres, platforms and language support, gameplay modes, release timing); all rating-derived columns (rating counts, Metacritic scores, and success thresholds containing the rating itself) and post-release popularity metrics (ownership, playtime, peak CCU) were excluded. Data were split 80 : 20 into training (5,238) and stratified test (1,310) sets; class weights were balanced, and models were evaluated by accuracy, precision, recall, F1 and ROC-AUC.</p>
+      <p><strong>Findings ③ (for Findings &amp; Results, ≈ 0.4 page, with Figures 1–2):</strong></p>
+      <p style="color:#4a5568; margin-bottom:0;">Half of a masterpiece is written in its structure. The random forest achieved AUC = 0.717 on the test set — 21.7 points above random guessing (0.500; logistic regression and SVM both 0.704, KNN 0.689 — the last an outcome the lectures anticipate: large-K voting is dominated by the majority class in high dimensions). Against an all-negative baseline whose recall is 0%, the model flags 58.2% of masterpieces (Figure 2); the modest +2.6 pp accuracy gain (68.6% vs 66.0%) is the unavoidable cost of surfacing a 34% minority class rather than weak signal — under class imbalance, ranking quality and recall are the appropriate lenses. Permutation importance (Figure 1) shows the real discriminators are genre and platform structure — Strategy (AUC −0.035), Chinese support (−0.030) and platform count (−0.016). Logistic-regression odds ratios and descriptive statistics give the direction: single-player mode (+17.5 pp), Mac support (+18.0 pp) and Indie/Casual genres (≈ +9 pp) raise the odds of masterpiece status, whereas in-app purchases (−25.0 pp), multi-player (−15.3 pp), global big-budget releases (Chinese support, −14.8 pp) and Strategy (−14.6 pp) are negative structures; price itself is nearly irrelevant (ρ = 0.03). The structural signature of a masterpiece is thus "small and beautiful" — a focused single-player experience with restrained monetisation and careful multi-platform adaptation; the remaining variance (polish and luck) lies outside any pre-release table, so the model is best used as a low-cost screening tool rather than a substitute for human judgement. Moving the threshold to the 80% line leaves AUC stable at 0.70–0.72.</p>
+    </div>
+    <div class="note">中英两版内容一致：中文版供小组并稿讨论，英文版供最终 PDF 报告直接粘贴；课程报告要求 3–4 页、无代码，以上段落已按该口径控制篇幅。</div>
+    <div class="note">报告排版建议：图 1（双面板重要性）+ 图 2（混淆矩阵）随文放置，图 3、图 4 因篇幅可放入附录或答辩备用页。</div>
+  </section>
+
+  <!-- ============ 8. PPT ============ -->
+  <section id="s8">
+    <h2>八、PPT P8 页内容与 2 分钟讲稿（M4 发言部分）</h2>
+    <div class="card">
+      <h3>P8 单页版式（讲者：M4，页角署名）</h3>
+      <table>
+        <thead><tr><th style="width:30%">区域</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td class="role">标题</td><td>Q3 · 神作密码：发售前，机器学习能预判好评吗？</td></tr>
+          <tr><td class="role">左侧主图</td><td>图 1 双面板特征重要性（缩小版，突出置换重要性右板）</td></tr>
+          <tr><td class="role">右上小图</td><td>图 2 混淆矩阵（行=预测、列=实际）+ AUC = 0.717 徽标</td></tr>
+          <tr><td class="role">右侧要点</td><td>① RF/SVM/LR/KNN 四模型 AUC 0.69–0.72：一半写在结构里（覆盖课件讲过的全部算法）；② 神作画像：单机 · 独立/休闲 · 多平台 · 无内购；③ 内购 −25pp 为最强口碑毒药</td></tr>
+          <tr><td class="role">备用页 P8b（若被追问）</td><td>图 5 过拟合曲线：解释为何调参用交叉验证、随机森林为何限深加集成</td></tr>
+          <tr><td class="role">底部结论条</td><td>「机器圈出 58% 的神作，剩下 42% 是黑马与运气——模型是初筛器，不是水晶球」</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>2 分钟讲稿（约 300 字，语速适中）</h3>
+      <div class="quote">
+        「M1 从 8 万款游戏里筛出近五年 6,548 款活跃样本。我的问题是：不看评分、不看销量——只看一款游戏发售前的结构，能不能预判它成为 90% 好评的神作？为此我刻意排除了所有评分派生指标和事后热度，只保留 33 个发售前特征，防止模型作弊。课上讲过的四类监督算法——逻辑回归、随机森林、SVM、KNN——我全部跑了一遍，AUC 都在 0.69 到 0.72 之间，随机森林 0.717，比随机猜测的 0.5 高出 21 个百分点。这个模型怎么用？懒惰基准一个神作都抓不到，模型抓到 58%——准确率只涨 2.6 个百分点，那是圈出 34% 少数类必须付的误报代价，不是模型没用，课件里「Why Accuracy Alone Is Not Enough」讲的就是这个。当然它也不是水晶球。四个模型说同一件事，结论很稳；KNN 稍弱，正好是课件讲的大 K 被多数类压制的现象。真正有意思的是右边这张图：置换重要性显示，定价几乎不重要，重要的反而是品类和平台结构。逻辑回归给出方向：单人、独立、休闲、Mac 适配，每一样都让神作几率上升一到两成；而内购、多人、全球大发行、策略品类，每一项都拖累 15 个百分点左右。一句话总结：神作有一半写在结构里——小而美、专注单机、商业化克制；另一半是打磨与运气，模型只能做发行商的初筛器，替代不了试玩。这正好接上 M5 的聚类：这些结构特征会把游戏分成几种生存模式？交给下一位。」
+      </div>
+    </div>
+
+    <div class="note">预判 Q&amp;A：①「准确率只比基准高 2.6pp，模型有什么用？」→ 正确读法是 AUC（0.717 vs 随机 0.500，+21.7pp）与召回（0% → 58.2%）：懒惰基准一个神作都抓不到，模型抓住 259 个；+2.6pp 是圈出 34% 少数类必须付的误报代价，L9「Why Accuracy Alone Is Not Enough」的核心结论；②「为何 AUC 不更高？」→ 防泄漏设计下 0.72 已是诚实上限，加入销量/时长可刷高但属于用结果预测结果；③「中文支持为何为负？」→ 选择效应（全球发行=受众更挑剔），已在报告注明相关非因果；④「SVM 为何不比逻辑回归好？」→ 核技巧无增益说明数据以线性结构为主，恰是 L11「内核选择」讲义的现实注脚；⑤「KNN 为何召回率只有 25%？」→ 交叉验证把 K 推到 101，大 K 投票被 66% 多数类压制 + 33 维下的维度诅咒，两条都在 L9 的 KNN 缺点清单里；⑥「怎么防过拟合？」→ 备用页 P8b 出示图 5：单棵深树训练 99%、测试掉头，随机森林靠限深 + 集成压住间隙。</div>
+  </section>
+
+  <!-- ============ 9. 交付物 ============ -->
+  <section id="s9">
+    <h2>九、M4 交付物清单</h2>
+    <table>
+      <thead><tr><th style="width:34%">文件</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="role">m4_supervised_modeling.py</td><td>完整可复现脚本（编码文件随报告代码包一并提交，报告本身不含代码）</td></tr>
+        <tr><td class="role">figures/ m4_fig1…fig5 .png</td><td>五张 200dpi Tufte 极简风图表：双面板特征重要性、混淆矩阵、ROC（四模型）、优势比、过拟合曲线</td></tr>
+        <tr><td class="role">m4_model_performance.csv</td><td>四模型（逻辑回归 / 随机森林 / SVM / KNN）测试集五指标对比</td></tr>
+        <tr><td class="role">m4_feature_importance.csv</td><td>33 特征的 MDI + 置换重要性 + 特征组归类</td></tr>
+        <tr><td class="role">m4_logreg_odds_ratios.csv</td><td>逻辑回归系数与优势比全表</td></tr>
+        <tr><td class="role">m4_confusion_matrix.csv / m4_robustness_check.json</td><td>混淆矩阵读数、双阈值稳健性结果</td></tr>
+        <tr><td class="role">本 HTML 文档</td><td>M4 章节工作稿：Methods 段、Findings ③ 段、P8 页与讲稿，供并稿与答辩使用</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      与前后里程碑的接口：输入直接消费 M1 的清洗与阈值成果（target_high_rating_90 / 80）；输出的「神作结构画像」与 M5 的生存模式聚类（小众神作 / 氪金圈钱 / 大众爆款）形成互证——监督学习给出「哪些特征重要」，聚类给出「特征组合成的生存模式长什么样」。
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
