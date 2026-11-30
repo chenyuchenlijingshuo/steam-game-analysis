@@ -1,0 +1,11 @@
+﻿Metric,Value,Description
+Data Source & Time Span,2021 - 2025 (Recent 5 Years),FronkonGames Steam Store & SteamSpy Dataset (近五年完整年度)
+Cleaned Quality Records (5000-7000),"6,548","M1 过滤僵尸/低评论样本后的近五年高质量活跃游戏数（6,548 条）"
+Total Features (Columns),85,基础元数据 + 近五年扩展指标(peak_ccu/dlc等) + M1 界限与编码共 85 列
+Missing Publisher / Developer Imputed,Pub: 15 / Dev: 0,缺失发行商与开发商交叉回填处理（100% 完整度）
+Positive (>90%) Games (好评-神作线),"2,225 (34.0%)",好评率 > 90%（M4 监督学习主预测目标）
+Very Positive (>=80%) Games (特别好评线),"4,277 (65.3%)",好评率 >= 80%（Steam 官方特别好评界限）
+Successful Games (成功游戏界限),"1,785 (27.3%)",拥有量>=10万 + 时长>=120分钟(过2h退款线) + 好评率>=70%
+Blockbuster Games (爆款游戏界限),551 (8.4%),拥有量>=50万 + 评论数>=2000 + 时长>=300分钟(5h深度沉浸)
+Mean / Median Positive Rate,82.69% / 85.37%,"近五年 6,548 款活跃游戏平均与中位好评率"
+Free vs Paid Games,"Free: 243 / Paid: 6,305",近五年免费与买断制付费游戏分布
